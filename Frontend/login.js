@@ -1,0 +1,25 @@
+async function login()
+{
+  var username = document.getElementById("login-username");
+  var password = document.getElementById("login-password");
+  var response = await fetch(`${API_BASE_URL}/api/user/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      username: document.getElementById("login-form-username").value.trim(),
+      password: document.getElementById("login-form-password").value,
+    }),
+  });
+  if (response)
+  {
+    alert("login successful");
+  }
+  else
+  {
+    alert("shit!!!...");
+  }
+}
+
+API_BASE_URL = "http://localhost:5002"

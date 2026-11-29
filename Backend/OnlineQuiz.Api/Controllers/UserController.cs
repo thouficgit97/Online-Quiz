@@ -13,21 +13,21 @@ namespace OnlineQuiz.Api
             _userService = userService;
         }
         [HttpPost("register")]
-        public (bool,string) Register([FromBody] RegisterRequest request)
+        public ActionResult Register([FromBody] RegisterRequest request)
         {
             
             string username = request.Username;
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
-            return _userService.Register(username, hashedPassword);
+            var (state, result) = _userService.Register(username, hashedPassword);
+            return state ? Ok(result) : BadRequest(result);
             
         }
 
         [HttpPost("login")]
-        public (bool,string) Login([FromBody] RegisterRequest request)
+        public ActionResult Login([FromBody] RegisterRequest request)
         {
-            string username = request.Username;
-            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
-            return _userService.Login(username, hashedPassword);
+            var (state, result) = _userService.Login(request.Username, request.Password);
+            return state ? Ok(result) : BadRequest(result);
         }
     }
 }

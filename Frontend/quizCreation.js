@@ -6,7 +6,8 @@ function createQuestion()
     question.className = "question";
 
     let questionText = document.createElement("input");
-
+    let questionError = document.createElement("span");
+    questionError.style.display = "none";
     let allowMultiple = document.createElement("input");
     allowMultiple.type = "checkbox";
     allowMultiple.onchange = () =>
@@ -18,7 +19,7 @@ function createQuestion()
     question.appendChild(questionText);
 
     question.appendChild(document.createElement("br"));
-
+    question.appendChild(questionError);
     question.appendChild(allowMultiple);
     question.appendChild(allowMultipleLabel);
 
@@ -73,5 +74,27 @@ function changeOptionType(question, checked) {
 
         console.log("Changed input type to:", input.type);
     });
+}
+
+function createQuiz() {
+    let questions = document.getElementsByClassName("question");
+
+    for (let it = 0; it < questions.length; it++) {
+        let questionInput = questions[it].querySelector("input");
+        let questionError = questions[it].querySelector("span");
+        let options = questions[it].getElementsByClassName("option");
+
+        if (questionInput.value.trim() === "") {
+            questionError.innerHTML = "*Question is required";
+            questionError.style.display = "block";
+        } else if(options.length == 0) {
+            questionError.innerHTML = "*question must have options";
+            questionError.style.display = "block";
+        }
+
+
+        // let options = questions[it].getElementsByClassName("option");
+
+    }
 }
 
