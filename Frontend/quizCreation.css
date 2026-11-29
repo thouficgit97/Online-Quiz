@@ -51,8 +51,11 @@ body
   border: none;
 }
 
-.question span
+.question span,#quiz-title-error
 {
   color : red;
   display: none;
 }
+
+
+

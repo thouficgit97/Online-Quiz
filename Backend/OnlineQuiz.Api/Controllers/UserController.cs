@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OnlineQuiz.Api.DTO;
 
@@ -12,6 +13,7 @@ namespace OnlineQuiz.Api
         {
             _userService = userService;
         }
+        [AllowAnonymous]
         [HttpPost("register")]
         public ActionResult Register([FromBody] RegisterRequest request)
         {
@@ -23,10 +25,11 @@ namespace OnlineQuiz.Api
             
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public ActionResult Login([FromBody] RegisterRequest request)
         {
-            var (state, result) = _userService.Login(request.Username, request.Password);
+            var (state, result) = _userService.Login(request.Username, request.Password,HttpContext);
             return state ? Ok(result) : BadRequest(result);
         }
     }

@@ -18,21 +18,25 @@ public class Program
             options.AddPolicy("AllowFrontend", policy =>
             {
                 policy
-                    .WithOrigins("http://127.0.0.1:5001")
+                    .WithOrigins("http://127.0.0.1:5002")
                     .AllowAnyHeader()
                     .AllowAnyMethod();
             });
         });
-        var frontendPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "Frontend"));
-        var frontendProvider = new PhysicalFileProvider(frontendPath);
-        var app = builder.Build();
-        app.UseCors("AllowFrontend");
-        app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontendProvider });
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = frontendProvider });
+        
+        
+
         builder.Services.AddSingleton<UserService>();
         builder.Services.AddSingleton<DBService>();
         var app = builder.Build();
         app.UseCors("AllowFrontend");
+
+        var frontendPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "Frontend"));
+        var frontendProvider = new PhysicalFileProvider(frontendPath);
+        app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontendProvider });
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = frontendProvider });
+
+        app.UseMiddleware<SessionMiddleware>();
         app.MapControllers();
         app.Run();
     }

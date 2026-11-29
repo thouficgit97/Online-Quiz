@@ -1,5 +1,6 @@
 namespace OnlineQuiz.Api;
 
+using Microsoft.AspNetCore.Http;
 using NHibernate.Criterion;
 using OnlineQuiz.Core.Entities;
 public class UserService
@@ -9,7 +10,7 @@ public class UserService
     {
         _dbService = dBService;
     }
-    public (bool, string) Register(string username, string password)
+    public (bool, string) Register(string username, string hashedPassword)
     {
         var user = _dbService.GetByCriteria<AppUser>(Restrictions.Eq(nameof(AppUser.Username), username));
         if (user != null)
@@ -21,7 +22,7 @@ public class UserService
             var newUser = new AppUser
             {
                 Username = username,
-                Password = password,
+                Password = hashedPassword,
                 CreatedAt = DateTime.UtcNow
                 // In a real application, make sure to hash the password before storing it
             };
@@ -36,13 +37,15 @@ public class UserService
         }
         return (true, "User registered successfully");
     }
-    public (bool, string) Login(string username, string password)
+    public (bool, string) Login(string username, string password,HttpContext httpContext)
     {
         var user = _dbService.GetByCriteria<AppUser>(Restrictions.Eq(nameof(AppUser.Username), username));
-        if (user == null || !BCrypt.Net.BCrypt.Verify(user.Password, password))
+        if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
         {
+            Console.WriteLine("failed");
             return (false, "Invalid username or password");
         }
+        Console.WriteLine("passed");
         // Implement session management logic here
         var session = new Session()
         {
@@ -50,6 +53,18 @@ public class UserService
             ExpiresAt = DateTime.UtcNow.AddHours(24),
             User = user
         };
+        httpContext.Response.Cookies.Append(
+            "SessionId",
+            session.Id.ToString(),
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = session.ExpiresAt,
+                Path = "/"
+            }
+        );
         _dbService.Save<Session>(session);
         return (true, "Login successful");
     }

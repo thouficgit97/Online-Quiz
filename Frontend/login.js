@@ -11,6 +11,7 @@ async function login()
       username: document.getElementById("login-form-username").value.trim(),
       password: document.getElementById("login-form-password").value,
     }),
+    credentials : "include"
   });
   if (response)
   {

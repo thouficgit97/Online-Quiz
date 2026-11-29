@@ -78,7 +78,12 @@ function changeOptionType(question, checked) {
 
 function createQuiz() {
     let questions = document.getElementsByClassName("question");
-
+    let quizTitle = document.getElementById("quiz-title-error");
+    if (quizTitle.innerHTML.trim() === "")
+    {
+        quizTitle.innerHTML = "*quiz title is required!";
+        quizTitle.style.display = "block";
+    }
     for (let it = 0; it < questions.length; it++) {
         let questionInput = questions[it].querySelector("input");
         let questionError = questions[it].querySelector("span");
