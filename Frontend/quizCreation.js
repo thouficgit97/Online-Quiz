@@ -77,6 +77,12 @@ function changeOptionType(question, checked) {
 }
 
 function createQuiz() {
+    validateQuiz();
+    prepareQuiz();
+}
+
+function validateQuiz()
+{
     let questions = document.getElementsByClassName("question");
     let quizTitle = document.getElementById("quiz-title-error");
     if (quizTitle.innerHTML.trim() === "")
@@ -88,18 +94,62 @@ function createQuiz() {
         let questionInput = questions[it].querySelector("input");
         let questionError = questions[it].querySelector("span");
         let options = questions[it].getElementsByClassName("option");
-
+        let questionErrorPresent = false;
         if (questionInput.value.trim() === "") {
             questionError.innerHTML = "*Question is required";
             questionError.style.display = "block";
-        } else if(options.length == 0) {
+            questionErrorPresent = true;
+        }
+        else
+        {
+            questionError.style.display = "none";
+            questionErrorPresent = false;
+        }
+        if (!questionErrorPresent && options.length == 0) {
             questionError.innerHTML = "*question must have options";
             questionError.style.display = "block";
         }
+        else if (options.length > 0)
+        {
+            let markedAnswerCount = 0;
+            let emptyOptionFound = false;
+            let errors = [];
 
+            Array.from(options).forEach(option => {
 
-        // let options = questions[it].getElementsByClassName("option");
+                let input = option.querySelector('input[type="text"]');
+                let checkbox = option.querySelector('input[type="checkbox"]');
 
+                if (!input || input.value.trim() === "")
+                {
+                    emptyOptionFound = true;
+                }
+
+                if (checkbox && checkbox.checked)
+                {
+                    markedAnswerCount++;
+                }
+            });
+
+            if (emptyOptionFound)
+            {
+                errors.push("Options should not be empty");
+            }
+
+            if (markedAnswerCount === 0)
+            {
+                errors.push("At least 1 option should be marked as answer");
+            }
+
+            questionError.innerHTML = errors.join(", ");
+            questionError.style.display = errors.length > 0 ? "block" : "none";
+
+        }
     }
 }
 
+
+function prepareQuiz()
+{
+
+}

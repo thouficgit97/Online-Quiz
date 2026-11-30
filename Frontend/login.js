@@ -13,13 +13,13 @@ async function login()
     }),
     credentials : "include"
   });
-  if (response)
+  if (response.ok)
   {
     alert("login successful");
   }
   else
   {
-    alert("shit!!!...");
+    document.getElementById("login-error-message").innerHTML = response.text;
   }
 }
 
