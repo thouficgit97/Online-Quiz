@@ -57,5 +57,16 @@ body
   display: none;
 }
 
+.question-delete-button
+{
+  background-color: red;
+  border: none;
+  border-radius: 5px;
+}
+#marks-per-question
+{
+  width:25px;
+}
+
 
 
